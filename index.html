@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- SEO Meta Tags -->
+    <title>Free Fire Player Stats Finder | BR & CS Real-time Info</title>
+    <meta name="description" content="Look up real-time Free Fire player statistics for both Battle Royale (BR) and Clash Squad (CS) modes. Check K/D, headshot rate, rank, and more for any player UID on any server.">
+    <meta name="keywords" content="Free Fire, player stats, CS stats, BR stats, Free Fire UID checker, Garena Free Fire, player profile, ff stats, gajarbotol">
+    <meta name="author" content="GAJARBOTOL">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ff-info-gajarbotol.vercel.app/">
+    <meta property="og:title" content="Free Fire Player Stats Finder | BR & CS Real-time Info">
+    <meta property="og:description" content="Instantly check detailed player stats and profile information for Garena Free Fire, including both BR and CS modes.">
+    <meta property="og:image" content="https://placehold.co/1200x630/1a202c/ffffff?text=Free+Fire+Stats+Finder">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://ff-info-gajarbotol.vercel.app/">
+    <meta property="twitter:title" content="Free Fire Player Stats Finder | BR & CS Real-time Info">
+    <meta property="twitter:description" content="Instantly check detailed player stats and profile information for Garena Free Fire, including both BR and CS modes.">
+    <meta property="twitter:image" content="https://placehold.co/1200x630/1a202c/ffffff?text=Free+Fire+Stats+Finder">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #1a202c;
+            background-image: radial-gradient(circle at top right, rgba(233, 100, 39, 0.15), transparent 50%),
+                              radial-gradient(circle at bottom left, rgba(39, 122, 233, 0.15), transparent 50%);
+        }
+
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4a5568;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #718096;
+        }
+        
+        /* Loading Spinner */
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #FFF;
+            border-bottom-color: #fb923c; /* orange-400 */
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Animation for result cards */
+        .fade-in {
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tab content transition */
+        .tab-content {
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+        .tab-content.hidden {
+            opacity: 0;
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="text-gray-200 antialiased min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="w-full max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-white tracking-tight">
+                🔥 Free Fire <span class="text-orange-400">Stats Finder</span>
+            </h1>
+            <p class="text-gray-400 mt-2 text-lg">Get real-time player stats and personal info for BR & CS!</p>
+        </header>
+
+        <!-- Search Form -->
+        <main>
+            <form id="player-search-form" class="bg-gray-800/50 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-gray-700 transition-all duration-300 hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] hover:border-orange-400/50">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2">
+                        <label for="uid" class="block mb-2 text-sm font-medium text-gray-300">Player UID</label>
+                        <input type="text" id="uid" name="uid" class="w-full bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-orange-500 focus:border-orange-500 block p-3 placeholder-gray-400" placeholder="Enter player UID e.g., 8035061359" required>
+                    </div>
+                    <div>
+                        <label for="server" class="block mb-2 text-sm font-medium text-gray-300">Server</label>
+                        <select id="server" name="server" class="w-full bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-orange-500 focus:border-orange-500 block p-3">
+                            <!-- Server options will be populated by JS -->
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="mt-6 w-full text-white bg-orange-600 hover:bg-orange-700 focus:ring-4 focus:outline-none focus:ring-orange-800 font-medium rounded-lg text-lg px-5 py-3 text-center transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 shadow-lg hover:shadow-orange-500/50">
+                    Search Player
+                </button>
+            </form>
+
+            <!-- Loading, Error and Results Section -->
+            <div id="status-container" class="text-center mt-8 min-h-[100px] flex items-center justify-center">
+                <div id="loader" class="hidden">
+                    <div class="loader"></div>
+                </div>
+                <div id="error-message" class="hidden bg-red-900/50 text-red-300 border border-red-700 rounded-lg p-4"></div>
+            </div>
+
+            <div id="results-section" class="hidden mt-8 space-y-8 fade-in">
+                <!-- Personal Info Card -->
+                <div id="personal-info-card" class="bg-gray-800/50 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-gray-700"></div>
+                <!-- Player Stats Card -->
+                <div id="stats-card" class="bg-gray-800/50 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-gray-700"></div>
+            </div>
+
+        </main>
+        
+        <!-- Footer -->
+        <footer class="text-center text-gray-500 mt-12 mb-4">
+            <p>Developed with ❤️ by <a href="https://t.me/cyber_team_help" target="_blank" class="font-semibold text-orange-400 hover:underline">@SHADOWJOKER</a></p>
+        </footer>
+    </div>
+
+    <script>
+        const form = document.getElementById('player-search-form');
+        const uidInput = document.getElementById('uid');
+        const serverSelect = document.getElementById('server');
+        const loader = document.getElementById('loader');
+        const errorMessage = document.getElementById('error-message');
+        const resultsSection = document.getElementById('results-section');
+        const personalInfoCard = document.getElementById('personal-info-card');
+        const statsCard = document.getElementById('stats-card');
+
+        const servers = ['IND', 'SG', 'RU', 'ID', 'TW', 'US', 'VN', 'TH', 'ME', 'PK', 'CIS', 'BR', 'BD'];
+        const BASE_URL = 'https://ff-info-gajarbotol.vercel.app';
+
+        // --- UI HELPER FUNCTIONS ---
+
+        function populateServers() {
+            servers.forEach(server => {
+                const option = document.createElement('option');
+                option.value = server;
+                option.textContent = server;
+                if (server === 'BD') {
+                    option.selected = true; // Default selection
+                }
+                serverSelect.appendChild(option);
+            });
+        }
+
+        function showLoader() {
+            loader.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+            resultsSection.classList.add('hidden');
+        }
+
+        function hideLoader() {
+            loader.classList.add('hidden');
+        }
+        
+        function showError(message) {
+            errorMessage.innerHTML = message;
+            errorMessage.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+        }
+
+        function showResults() {
+            resultsSection.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+        }
+        
+        function formatNumber(num) {
+             return num ? num.toLocaleString('en-US') : '0';
+        }
+
+        function formatTimestamp(timestamp) {
+            if (!timestamp || timestamp === "1") return 'N/A';
+            const date = new Date(parseInt(timestamp) * 1000);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+
+        // --- RENDERING FUNCTIONS ---
+        
+        function renderPersonalInfo(data) {
+            const { basicinfo, clanbasicinfo, socialinfo } = data;
+            
+            const getRankName = (rank) => {
+                if (rank >= 330) return "Grandmaster";
+                if (rank >= 327) return "Master";
+                if (rank >= 322) return "Heroic";
+                if (rank >= 317) return "Diamond";
+                return "Below Diamond";
+            };
+
+            personalInfoCard.innerHTML = `
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <div class="relative">
+                        <img src="https://placehold.co/120x120/2d3748/ffffff?text=${basicinfo.nickname.charAt(0)}" alt="Avatar" class="rounded-full border-4 border-orange-400 shadow-lg">
+                         <span class="absolute bottom-0 right-0 bg-gray-900 text-white text-xs font-bold px-2 py-1 rounded-full border-2 border-orange-400">Lv. ${basicinfo.level}</span>
+                    </div>
+                    <div class="flex-grow text-center md:text-left">
+                        <h2 class="text-3xl font-bold text-white">${basicinfo.nickname}</h2>
+                        <p class="text-gray-400">UID: ${basicinfo.accountid}</p>
+                        ${clanbasicinfo && clanbasicinfo.clanname ? `<p class="text-teal-400 font-medium mt-1">Clan: ${clanbasicinfo.clanname}</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-4 text-center">
+                        <div>
+                            <p class="text-2xl font-bold text-red-400">${formatNumber(basicinfo.liked)}</p>
+                            <p class="text-sm text-gray-400">Likes</p>
+                        </div>
+                        <div>
+                             <p class="text-2xl font-bold text-cyan-400">${formatNumber(basicinfo.badgecnt)}</p>
+                            <p class="text-sm text-gray-400">Badges</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 border-t border-gray-700 pt-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div><p class="font-semibold text-white">${basicinfo.region}</p><p class="text-sm text-gray-400">Region</p></div>
+                    <div><p class="font-semibold text-white">${getRankName(basicinfo.rank)}</p><p class="text-sm text-gray-400">BR Rank</p></div>
+                    <div><p class="font-semibold text-white">${getRankName(basicinfo.csrank)}</p><p class="text-sm text-gray-400">CS Rank</p></div>
+                    <div><p class="font-semibold text-white">${formatTimestamp(basicinfo.lastloginat)}</p><p class="text-sm text-gray-400">Last Login</p></div>
+                </div>
+                ${socialinfo && socialinfo.signature ? `<div class="mt-6 border-t border-gray-700 pt-4"><p class="text-sm text-gray-400 text-center italic">"${socialinfo.signature.replace(/\[b\]|\[c\]|\[i\]/g, '')}"</p></div>` : ''}
+            `;
+        }
+        
+        function renderAllStats(brData, csData) {
+             const createStatRow = (label, value, icon) => `
+                <div class="flex justify-between items-center py-2 border-b border-gray-700/50">
+                    <span class="text-gray-300 flex items-center gap-2">${icon} ${label}</span>
+                    <span class="font-bold text-white">${formatNumber(value)}</span>
+                </div>
+            `;
+            
+            // **BUG FIX:** This function is now more robust. It checks if the 'stats' object is valid before trying to read its properties.
+            const createModeCard = (title, stats) => {
+                if (!stats || !stats.gamesplayed) {
+                    return `
+                        <div class="bg-gray-900/40 p-4 rounded-lg">
+                            <h4 class="text-xl font-semibold text-orange-400 mb-2">${title}</h4>
+                            <p class="text-gray-500">No ranked matches played in this mode.</p>
+                        </div>
+                    `;
+                }
+
+                 const kills = stats.kills || 0;
+                 const deaths = stats.detailedstats?.deaths || 0;
+                 const kd = deaths > 0 ? (kills / deaths).toFixed(2) : kills.toFixed(2);
+                 const headshotKills = stats.detailedstats?.headshotkills || 0;
+                 const headshotRate = kills > 0 ? ((headshotKills / kills) * 100).toFixed(2) + '%' : '0.00%';
+
+                return `
+                    <div class="bg-gray-900/40 p-4 rounded-lg transform transition-transform duration-300 hover:scale-105 hover:bg-gray-900/60">
+                        <h4 class="text-xl font-semibold text-orange-400 mb-4">${title}</h4>
+                        <div class="space-y-2 text-sm">
+                            ${createStatRow('Matches Played', stats.gamesplayed, '🎮')}
+                            ${createStatRow('Wins', stats.wins, '🏆')}
+                            ${createStatRow('Kills', kills, '💀')}
+                            ${createStatRow('Deaths', deaths, '💔')}
+                            ${createStatRow('K/D Ratio', kd, '📈')}
+                            ${createStatRow('Headshot Kills', headshotKills, '🎯')}
+                            ${createStatRow('Headshot Rate', headshotRate, '💥')}
+                            ${createStatRow('Damage', stats.detailedstats?.damage, '🔥')}
+                            ${createStatRow('Revives', stats.detailedstats?.revives, '❤️')}
+                        </div>
+                    </div>
+                `;
+            };
+            
+            // **BUG FIX:** Added a check for 'statsData.data' and default empty objects to prevent crashes.
+            const generateStatsContent = (statsData) => {
+                if (!statsData || !statsData.data) {
+                    return '<p class="text-gray-500 text-center col-span-full">Could not load stats for this mode.</p>';
+                }
+                const { solostats = null, duostats = null, quadstats = null } = statsData.data;
+                return `
+                    ${createModeCard('Solo', solostats)}
+                    ${createModeCard('Duo', duostats)}
+                    ${createModeCard('Squad', quadstats)}
+                `;
+            };
+            
+            statsCard.innerHTML = `
+                <div class="flex justify-center mb-6">
+                    <div class="bg-gray-900/50 rounded-lg p-1 flex space-x-1">
+                        <button id="br-tab" class="px-6 py-2 text-sm font-medium rounded-md transition-colors duration-300 bg-orange-600 text-white">Battle Royale</button>
+                        <button id="cs-tab" class="px-6 py-2 text-sm font-medium rounded-md transition-colors duration-300 text-gray-300 hover:bg-gray-700">Clash Squad</button>
+                    </div>
+                </div>
+                <div id="br-stats-container" class="tab-content grid grid-cols-1 md:grid-cols-3 gap-6">
+                    ${generateStatsContent(brData)}
+                </div>
+                <div id="cs-stats-container" class="tab-content hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+                    ${generateStatsContent(csData)}
+                </div>
+            `;
+            
+            // Add event listeners for the new tabs
+            const brTab = document.getElementById('br-tab');
+            const csTab = document.getElementById('cs-tab');
+            const brContainer = document.getElementById('br-stats-container');
+            const csContainer = document.getElementById('cs-stats-container');
+
+            brTab.addEventListener('click', () => {
+                brTab.classList.add('bg-orange-600', 'text-white');
+                brTab.classList.remove('text-gray-300', 'hover:bg-gray-700');
+                csTab.classList.remove('bg-orange-600', 'text-white');
+                csTab.classList.add('text-gray-300', 'hover:bg-gray-700');
+                
+                brContainer.classList.remove('hidden');
+                csContainer.classList.add('hidden');
+            });
+
+            csTab.addEventListener('click', () => {
+                csTab.classList.add('bg-orange-600', 'text-white');
+                csTab.classList.remove('text-gray-300', 'hover:bg-gray-700');
+                brTab.classList.remove('bg-orange-600', 'text-white');
+                brTab.classList.add('text-gray-300', 'hover:bg-gray-700');
+                
+                csContainer.classList.remove('hidden');
+                brContainer.classList.add('hidden');
+            });
+        }
+
+
+        // --- API CALL LOGIC ---
+
+        async function fetchApiData(endpoint) {
+            try {
+                const response = await fetch(endpoint);
+                if (!response.ok) {
+                    console.error(`HTTP error for ${endpoint}: ${response.status}`);
+                    return { success: false, data: null, error: `Server responded with status ${response.status}` };
+                }
+                const data = await response.json();
+                const isSuccess = data.success === true || data.status === 'success';
+                return { success: isSuccess, data: data, error: isSuccess ? null : (data.message || 'API reported failure') };
+            } catch (error) {
+                console.error(`Fetch error for ${endpoint}:`, error);
+                return { success: false, data: null, error: error.message };
+            }
+        }
+
+        // --- EVENT HANDLERS ---
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const uid = uidInput.value.trim();
+            const server = serverSelect.value;
+
+            if (!uid) {
+                showError('Please enter a player UID.');
+                return;
+            }
+            
+            showLoader();
+            
+            const personalInfoEndpoint = `${BASE_URL}/get_player_personal_show?server=${server}&uid=${uid}`;
+            const brStatsEndpoint = `${BASE_URL}/get_player_stats?server=${server}&uid=${uid}&matchmode=RANKED&gamemode=br`;
+            const csStatsEndpoint = `${BASE_URL}/get_player_stats?server=${server}&uid=${uid}&matchmode=RANKED&gamemode=cs`;
+
+            try {
+                const [personalResult, brStatsResult, csStatsResult] = await Promise.all([
+                    fetchApiData(personalInfoEndpoint),
+                    fetchApiData(brStatsEndpoint),
+                    fetchApiData(csStatsEndpoint)
+                ]);
+                
+                hideLoader();
+
+                let errorMessages = [];
+                if (!personalResult.success) errorMessages.push('Could not fetch personal info.');
+                if (!brStatsResult.success) errorMessages.push('Could not fetch Battle Royale stats.');
+                if (!csStatsResult.success) errorMessages.push('Could not fetch Clash Squad stats.');
+                
+                // If personal info fails, it's a critical error.
+                if (!personalResult.success) {
+                    showError(`Failed to fetch critical player data. Please check the UID and server. <br><small>(${personalResult.error})</small>`);
+                    return;
+                }
+                
+                if (errorMessages.length > 0) {
+                     showError(errorMessages.join('<br>')); 
+                }
+
+                renderPersonalInfo(personalResult.data.data);
+                renderAllStats(brStatsResult.success ? brStatsResult.data : null, csStatsResult.success ? csStatsResult.data : null);
+                
+                showResults();
+
+            } catch (error) {
+                hideLoader();
+                showError(`An unexpected error occurred: ${error.message}`);
+            }
+        });
+
+        // --- INITIALIZATION ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populateServers();
+        });
+    </script>
+
+</body>
+</html>
+
